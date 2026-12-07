@@ -24,6 +24,9 @@
     .active:hover { background: #354b3d; }
     #promptLabel { margin-top: 28px; }
     #target { min-height: 54px; margin: 8px auto 16px; font-size: 24px; line-height: 1.8; overflow-wrap: anywhere; }
+    .character { white-space: pre-wrap; }
+    .character.correct { color: #258344; }
+    .character.wrong { color: #c0392b; background: #ffe3df; border-radius: 2px; }
     textarea { display: block; width: min(100%, 620px); min-height: 120px; margin: 0 auto; padding: 14px; border: 1px solid #b9c6bc; border-radius: 10px; background: white; color: #24352c; font: 18px/1.6 Arial, sans-serif; direction: inherit; text-align: start; resize: vertical; }
     progress { display: block; width: min(100%, 620px); height: 18px; margin: 18px auto 6px; accent-color: #258344; }
     .stats { margin: 22px 0; line-height: 1.8; }
@@ -156,11 +159,18 @@
     }
 
     function showTarget() {
-      const target = currentTarget();
-      targetElement.textContent = target;
-      const typed = typing.value;
-      const matches = typed.length > 0 && typed === target.slice(0, typed.length);
-      targetElement.style.color = typed.length === 0 ? "" : (matches ? "#258344" : "#c0392b");
+      const targetChars = Array.from(currentTarget());
+      const typedChars = Array.from(typing.value);
+      targetElement.replaceChildren();
+      targetChars.forEach((character, index) => {
+        const span = document.createElement("span");
+        span.className = "character";
+        span.textContent = character;
+        if (index < typedChars.length) {
+          span.classList.add(typedChars[index] === character ? "correct" : "wrong");
+        }
+        targetElement.appendChild(span);
+      });
     }
 
     function clearExercise() {
@@ -174,15 +184,16 @@
     }
 
     typing.addEventListener("input", () => {
-      const target = currentTarget();
-      if (startTime === null && typing.value.length > 0) startTime = Date.now();
+      const targetChars = Array.from(currentTarget());
+      const typedChars = Array.from(typing.value);
+      if (startTime === null && typedChars.length > 0) startTime = Date.now();
       let correct = 0;
-      for (let i = 0; i < typing.value.length; i++) {
-        if (typing.value[i] === target[i]) correct++;
+      for (let i = 0; i < typedChars.length; i++) {
+        if (typedChars[i] === targetChars[i]) correct++;
       }
-      const accuracy = typing.value.length ? Math.round(correct / typing.value.length * 100) : 100;
+      const accuracy = typedChars.length ? Math.round(correct / typedChars.length * 100) : 100;
       result.textContent = currentText().accuracy + accuracy + "%";
-      const percent = Math.min(Math.round(typing.value.length / target.length * 100), 100);
+      const percent = Math.min(Math.round(typedChars.length / targetChars.length * 100), 100);
       progress.value = percent;
       progressText.textContent = currentText().progress + percent + "%";
       let wpm = 0;
