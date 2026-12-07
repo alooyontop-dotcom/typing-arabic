@@ -3,103 +3,218 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>تدريب الكتابة على الكيبورد بالعربي</title>
-  <meta name="google-site-verification" content="qb4wbbQYg126GIsDPCRTdOgGeTFNG56wR5u6Vte0jYU" />
-  <meta name="description" content="تدرّب على الكتابة بالعربية بمستويات سهلة ومتوسطة وتحدّي، وتابع سرعتك ودقّتك وتقدّمك.">
+  <title>TypeDuo | تدريب الكتابة بالعربية والإنجليزية</title>
+  <meta name="google-site-verification" content="qb4wbbQYg126GIsDPCRTdOgGeTFNG56wR5u6Vte0jYU">
+  <meta id="pageDescription" name="description" content="تدرّب على الكتابة بالعربية والإنجليزية، وحسّن سرعتك ودقتك مع TypeDuo.">
   <style>
-    body { background: #f2f5f0; color: #24352c; font-family: Arial, sans-serif; text-align: center; padding: 32px 16px; }
-    #target { font-size: 24px; line-height: 1.8; min-height: 45px; }
-    .correct { color: #258344; }
-    .wrong { color: #c0392b; background: #ffe3df; }
-        textarea { width: min(80%, 600px); height: 100px; font-size: 18px; font-family: Arial, sans-serif; direction: rtl; text-align: right; }
-    button { margin: 6px; padding: 10px 16px; cursor: pointer; }
-    .active { background: #24352c; color: white; }
-    progress { width: min(80%, 600px); height: 18px; }
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f2f5f0; color: #24352c; font-family: Arial, sans-serif; text-align: center; }
+    .page { width: min(100%, 800px); margin: 0 auto; padding: 20px 16px 48px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 28px; }
+    .brand { font-size: 20px; font-weight: bold; letter-spacing: .3px; }
+    h1 { margin: 0 0 8px; }
+    .subtitle { margin: 0 0 26px; color: #526158; }
+    .levels { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+    button { border: 1px solid #b9c6bc; border-radius: 8px; background: white; color: #24352c; margin: 4px; padding: 10px 16px; font: inherit; cursor: pointer; }
+    button:hover { background: #e6eee8; }
+    button:focus-visible, textarea:focus-visible { outline: 3px solid #7ba98a; outline-offset: 2px; }
+    .active { background: #24352c; color: white; border-color: #24352c; }
+    .active:hover { background: #354b3d; }
+    #promptLabel { margin-top: 28px; }
+    #target { min-height: 54px; margin: 8px auto 16px; font-size: 24px; line-height: 1.8; overflow-wrap: anywhere; }
+    textarea { display: block; width: min(100%, 620px); min-height: 120px; margin: 0 auto; padding: 14px; border: 1px solid #b9c6bc; border-radius: 10px; background: white; color: #24352c; font: 18px/1.6 Arial, sans-serif; direction: inherit; text-align: start; resize: vertical; }
+    progress { display: block; width: min(100%, 620px); height: 18px; margin: 18px auto 6px; accent-color: #258344; }
+    .stats { margin: 22px 0; line-height: 1.8; }
+    @media (max-width: 480px) { .page { padding: 16px 14px 36px; } #target { font-size: 21px; } textarea { width: 100%; } }
   </style>
 </head>
 <body>
-  <h1>تدرّب على الكتابة</h1>
-  <p>اختَر مستوى التدريب:</p>
-  <button class="level active" data-level="easy">سهل</button>
-  <button class="level" data-level="medium">متوسط</button>
-  <button class="level" data-level="hard">تحدّي</button>
-  <p>اكتب الجملة التالية:</p>
-  <p id="target"></p>
-  <textarea id="typing" placeholder="اكتب هنا"></textarea>
-  <br>
-  <progress id="progress" value="0" max="100"></progress>
-  <p id="progressText">أنجزت 0%</p>
-  <button id="reset">ابدأ من جديد</button>
-  <button id="newExercise">جملة ثانية</button>
-  <p id="result">الدقة: 100%</p>
-  <p id="speed">السرعة: 0 كلمة بالدقيقة</p>
+  <div class="page">
+    <header>
+      <div class="brand">TypeDuo</div>
+      <button id="languageToggle" type="button">English</button>
+    </header>
+    <main>
+      <h1 id="heading">تدرّب على الكتابة</h1>
+      <p id="subtitle" class="subtitle">حسّن سرعتك ودقتك بالتدريب كل يوم.</p>
+      <p id="chooseLabel">اختر مستوى التدريب:</p>
+      <div class="levels">
+        <button class="level active" data-level="easy" type="button">سهل</button>
+        <button class="level" data-level="medium" type="button">متوسط</button>
+        <button class="level" data-level="hard" type="button">تحدّي</button>
+      </div>
+      <p id="promptLabel">اكتب الجملة التالية:</p>
+      <p id="target"></p>
+      <textarea id="typing" placeholder="اكتب هنا" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+      <progress id="progress" value="0" max="100" aria-label="Training progress"></progress>
+      <p id="progressText">أنجزت 0%</p>
+      <div>
+        <button id="reset" type="button">ابدأ من جديد</button>
+        <button id="newExercise" type="button">جملة ثانية</button>
+      </div>
+      <div class="stats" aria-live="polite">
+        <p id="result">الدقة: 100%</p>
+        <p id="speed">السرعة: 0 كلمة بالدقيقة</p>
+      </div>
+    </main>
+  </div>
   <script>
-    const exerciseLevels = {
-      easy: ["أحب أن أتعلم كل يوم.", "أكتب بهدوء وبخط واضح.", "القراءة تساعدني على التعلم."],
-      medium: ["التدريب اليومي يساعد على تحسين سرعة الكتابة.", "أرتب أفكاري قبل أن أكتب موضوعاً جديداً.", "أتعلم مهارة جديدة كل يوم وأحاول أن أتقدم."],
-      hard: ["تتطور مهارة الكتابة عندما نوازن بين السرعة ودقة الحروف.", "الاستمرار في التدريب يجعل استخدام لوحة المفاتيح أسهل وأسرع.", "يساعدنا وضوح التعبير على إيصال أفكارنا بطريقة جميلة."]
+    const translations = {
+      ar: {
+        pageTitle: "TypeDuo | تدريب الكتابة بالعربية والإنجليزية",
+        description: "تدرّب على الكتابة بالعربية والإنجليزية، وحسّن سرعتك ودقتك مع TypeDuo.",
+        heading: "تدرّب على الكتابة",
+        subtitle: "حسّن سرعتك ودقتك بالتدريب كل يوم.",
+        choose: "اختر مستوى التدريب:",
+        prompt: "اكتب الجملة التالية:",
+        placeholder: "اكتب هنا",
+        progress: "أنجزت ",
+        reset: "ابدأ من جديد",
+        next: "جملة ثانية",
+        accuracy: "الدقة: ",
+        speed: "السرعة: ",
+        wordsPerMinute: " كلمة بالدقيقة",
+        languageButton: "English",
+        languageLabel: "Switch language to English",
+        levels: { easy: "سهل", medium: "متوسط", hard: "تحدّي" },
+        exercises: {
+          easy: ["أحب أن أتعلم كل يوم.", "أكتب بهدوء وبخط واضح.", "القراءة تساعدني على التعلم."],
+          medium: ["التدريب اليومي يساعد على تحسين سرعة الكتابة.", "أرتب أفكاري قبل أن أكتب موضوعاً جديداً.", "أتعلم مهارة جديدة كل يوم وأحاول أن أتقدم."],
+          hard: ["تتطور مهارة الكتابة عندما نوازن بين السرعة ودقة الحروف.", "الاستمرار في التدريب يجعل استخدام لوحة المفاتيح أسهل وأسرع.", "يساعدنا وضوح التعبير على إيصال أفكارنا بطريقة جميلة."]
+        }
+      },
+      en: {
+        pageTitle: "TypeDuo | Arabic and English Typing Practice",
+        description: "Practice typing in Arabic and English, and improve your speed and accuracy with TypeDuo.",
+        heading: "Practice your typing",
+        subtitle: "Build your speed and accuracy with a little practice every day.",
+        choose: "Choose a practice level:",
+        prompt: "Type the sentence below:",
+        placeholder: "Start typing here",
+        progress: "Completed: ",
+        reset: "Start again",
+        next: "New sentence",
+        accuracy: "Accuracy: ",
+        speed: "Speed: ",
+        wordsPerMinute: " words per minute",
+        languageButton: "العربية",
+        languageLabel: "غيّر اللغة إلى العربية",
+        levels: { easy: "Easy", medium: "Medium", hard: "Challenge" },
+        exercises: {
+          easy: ["I practice typing every day.", "I like learning new skills.", "Slow and careful typing helps me improve."],
+          medium: ["Daily practice helps me type faster and more accurately.", "I organize my ideas before writing a new paragraph.", "I learn a new skill every day and keep making progress."],
+          hard: ["Typing improves when I balance speed with accurate keystrokes.", "Consistent practice makes using the keyboard feel easier and faster.", "Clear writing helps us share our ideas in a thoughtful way."]
+        }
+      }
     };
+
+    let currentLang = localStorage.getItem("typeduo-language");
+    if (currentLang !== "ar" && currentLang !== "en") currentLang = "ar";
     let activeLevel = "easy";
-    let exercises = exerciseLevels[activeLevel];
     let exerciseIndex = 0;
-    let target = exercises[exerciseIndex];
     let startTime = null;
+
     const targetElement = document.getElementById("target");
     const typing = document.getElementById("typing");
     const result = document.getElementById("result");
     const speed = document.getElementById("speed");
     const progress = document.getElementById("progress");
     const progressText = document.getElementById("progressText");
+    const languageToggle = document.getElementById("languageToggle");
+    const levelButtons = document.querySelectorAll(".level");
+
+    function currentText() {
+      return translations[currentLang];
+    }
+
+    function currentTarget() {
+      return currentText().exercises[activeLevel][exerciseIndex];
+    }
+
+    function updateLanguage() {
+      const text = currentText();
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
+      document.title = text.pageTitle;
+      document.getElementById("pageDescription").content = text.description;
+      document.getElementById("heading").textContent = text.heading;
+      document.getElementById("subtitle").textContent = text.subtitle;
+      document.getElementById("chooseLabel").textContent = text.choose;
+      document.getElementById("promptLabel").textContent = text.prompt;
+      typing.placeholder = text.placeholder;
+      document.getElementById("reset").textContent = text.reset;
+      document.getElementById("newExercise").textContent = text.next;
+      languageToggle.textContent = text.languageButton;
+      languageToggle.setAttribute("aria-label", text.languageLabel);
+      levelButtons.forEach((button) => {
+        button.textContent = text.levels[button.dataset.level];
+      });
+      progress.setAttribute("aria-label", text.choose);
+      clearExercise();
+    }
+
     function showTarget() {
+      const target = currentTarget();
       targetElement.textContent = target;
       const typed = typing.value;
-      const correctPrefix = typed.length > 0 && typed === target.slice(0, typed.length);
-      targetElement.className = typed.length === 0 ? "" : correctPrefix ? "correct" : "wrong";
+      const matches = typed.length > 0 && typed === target.slice(0, typed.length);
+      targetElement.style.color = typed.length === 0 ? "" : (matches ? "#258344" : "#c0392b");
     }
+
     function clearExercise() {
       typing.value = "";
       startTime = null;
-      result.textContent = "الدقة: 100%";
-      speed.textContent = "السرعة: 0 كلمة بالدقيقة";
+      result.textContent = currentText().accuracy + "100%";
+      speed.textContent = currentText().speed + "0" + currentText().wordsPerMinute;
       progress.value = 0;
-      progressText.textContent = "أنجزت 0%";
+      progressText.textContent = currentText().progress + "0%";
       showTarget();
     }
+
     typing.addEventListener("input", () => {
+      const target = currentTarget();
       if (startTime === null && typing.value.length > 0) startTime = Date.now();
       let correct = 0;
-      for (let i = 0; i < typing.value.length; i++) if (typing.value[i] === target[i]) correct++;
+      for (let i = 0; i < typing.value.length; i++) {
+        if (typing.value[i] === target[i]) correct++;
+      }
       const accuracy = typing.value.length ? Math.round(correct / typing.value.length * 100) : 100;
-      result.textContent = "الدقة: " + accuracy + "%";
+      result.textContent = currentText().accuracy + accuracy + "%";
       const percent = Math.min(Math.round(typing.value.length / target.length * 100), 100);
       progress.value = percent;
-      progressText.textContent = "أنجزت " + percent + "%";
+      progressText.textContent = currentText().progress + percent + "%";
       let wpm = 0;
       if (startTime !== null) {
         const seconds = Math.max((Date.now() - startTime) / 1000, 1);
         const words = typing.value.trim().split(/\s+/).filter(Boolean).length;
         wpm = Math.round(words * 60 / seconds);
       }
-      speed.textContent = "السرعة: " + wpm + " كلمة بالدقيقة";
+      speed.textContent = currentText().speed + wpm + currentText().wordsPerMinute;
       showTarget();
     });
-    document.querySelectorAll(".level").forEach((button) => {
+
+    levelButtons.forEach((button) => {
       button.addEventListener("click", () => {
         activeLevel = button.dataset.level;
-        exercises = exerciseLevels[activeLevel];
         exerciseIndex = 0;
-        target = exercises[exerciseIndex];
-        document.querySelectorAll(".level").forEach((item) => item.classList.toggle("active", item === button));
+        levelButtons.forEach((item) => item.classList.toggle("active", item === button));
         clearExercise();
       });
     });
+
     document.getElementById("reset").addEventListener("click", clearExercise);
     document.getElementById("newExercise").addEventListener("click", () => {
-      exerciseIndex = (exerciseIndex + 1) % exercises.length;
-      target = exercises[exerciseIndex];
+      exerciseIndex = (exerciseIndex + 1) % currentText().exercises[activeLevel].length;
       clearExercise();
     });
-    showTarget();
+    languageToggle.addEventListener("click", () => {
+      currentLang = currentLang === "ar" ? "en" : "ar";
+      localStorage.setItem("typeduo-language", currentLang);
+      updateLanguage();
+    });
+
+    updateLanguage();
   </script>
 </body>
 </html>
