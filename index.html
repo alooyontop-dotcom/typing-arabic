@@ -336,7 +336,9 @@
     dailyChallenge.addEventListener("click", () => {
       activeLevel = "hard";
       levelButtons.forEach((button) => button.classList.toggle("active", button.dataset.level === "hard"));
-      exerciseIndex = Math.floor(Date.now() / 86400000) % currentText().exercises.hard.length;
+      const today = new Date();
+      const dayNumber = Math.floor(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86400000);
+      exerciseIndex = dayNumber % currentText().exercises.hard.length;
       clearExercise();
     });
 
@@ -357,6 +359,7 @@
     languageToggle.addEventListener("click", () => {
       currentLang = currentLang === "ar" ? "en" : "ar";
       localStorage.setItem("typeduo-language", currentLang);
+      bestSpeed = Number(localStorage.getItem("typeduo-best-speed-" + currentLang)) || 0;
       updateLanguage();
     });
 
