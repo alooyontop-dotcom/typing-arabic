@@ -1,4 +1,40 @@
 <!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>تدريب الكتابة على الكيبورد بالعربي</title>
+  <meta name="google-site-verification" content="qb4wbbQYg126GIsDPCRTdOgGeTFNG56wR5u6Vte0jYU" />
+  <meta name="description" content="تدرّب على الكتابة بالعربية بمستويات سهلة ومتوسطة وتحدّي، وتابع سرعتك ودقّتك وتقدّمك.">
+  <style>
+    body { background: #f2f5f0; color: #24352c; font-family: Arial, sans-serif; text-align: center; padding: 32px 16px; }
+    #target { font-size: 24px; line-height: 1.8; min-height: 45px; }
+    .correct { color: #258344; }
+    .wrong { color: #c0392b; background: #ffe3df; }
+        textarea { width: min(80%, 600px); height: 100px; font-size: 18px; font-family: Arial, sans-serif; direction: rtl; text-align: right; }
+    button { margin: 6px; padding: 10px 16px; cursor: pointer; }
+    .active { background: #24352c; color: white; }
+    progress { width: min(80%, 600px); height: 18px; }
+  </style>
+</head>
+<body>
+  <h1>تدرّب على الكتابة</h1>
+  <p>اختَر مستوى التدريب:</p>
+  <button class="level active" data-level="easy">سهل</button>
+  <button class="level" data-level="medium">متوسط</button>
+  <button class="level" data-level="hard">تحدّي</button>
+  <p>اكتب الجملة التالية:</p>
+  <p id="target"></p>
+  <textarea id="typing" placeholder="اكتب هنا"></textarea>
+  <br>
+  <progress id="progress" value="0" max="100"></progress>
+  <p id="progressText">أنجزت 0%</p>
+  <button id="reset">ابدأ من جديد</button>
+  <button id="newExercise">جملة ثانية</button>
+  <p id="result">الدقة: 100%</p>
+  <p id="speed">السرعة: 0 كلمة بالدقيقة</p>
+  <script>
+    const exerciseLevels = {
       easy: ["أحب أن أتعلم كل يوم.", "أكتب بهدوء وبخط واضح.", "القراءة تساعدني على التعلم."],
       medium: ["التدريب اليومي يساعد على تحسين سرعة الكتابة.", "أرتب أفكاري قبل أن أكتب موضوعاً جديداً.", "أتعلم مهارة جديدة كل يوم وأحاول أن أتقدم."],
       hard: ["تتطور مهارة الكتابة عندما نوازن بين السرعة ودقة الحروف.", "الاستمرار في التدريب يجعل استخدام لوحة المفاتيح أسهل وأسرع.", "يساعدنا وضوح التعبير على إيصال أفكارنا بطريقة جميلة."]
