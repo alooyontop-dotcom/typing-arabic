@@ -17,6 +17,7 @@
     h1 { margin: 0 0 8px; }
     .subtitle { margin: 0 0 26px; color: #526158; }
     .levels { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+    .durations { display: flex; justify-content: center; gap: 8px; }
     button { border: 1px solid #b9c6bc; border-radius: 8px; background: white; color: #24352c; margin: 4px; padding: 10px 16px; font: inherit; cursor: pointer; }
     button:hover { background: #e6eee8; }
     button:focus-visible, textarea:focus-visible { outline: 3px solid #7ba98a; outline-offset: 2px; }
@@ -48,6 +49,12 @@
         <button class="level" data-level="medium" type="button">متوسط</button>
         <button class="level" data-level="hard" type="button">تحدّي</button>
       </div>
+      <p id="timerLabel">مدة الاختبار:</p>
+      <div class="durations">
+        <button class="duration active" data-duration="30" type="button">30 ثانية</button>
+        <button class="duration" data-duration="60" type="button">60 ثانية</button>
+      </div>
+      <p id="timerDisplay">الوقت المتبقي: 30 ثانية</p>
       <p id="promptLabel">اكتب الجملة التالية:</p>
       <p id="target"></p>
       <textarea id="typing" placeholder="اكتب هنا" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
@@ -71,6 +78,10 @@
         heading: "تدرّب على الكتابة",
         subtitle: "حسّن سرعتك ودقتك بالتدريب كل يوم.",
         choose: "اختر مستوى التدريب:",
+        timerLabel: "مدة الاختبار:",
+        seconds: " ثانية",
+        timeRemaining: "الوقت المتبقي: ",
+        timeUp: "انتهى الوقت!",
         prompt: "اكتب الجملة التالية:",
         placeholder: "اكتب هنا",
         progress: "أنجزت ",
@@ -94,6 +105,10 @@
         heading: "Practice your typing",
         subtitle: "Build your speed and accuracy with a little practice every day.",
         choose: "Choose a practice level:",
+        timerLabel: "Test length:",
+        seconds: " seconds",
+        timeRemaining: "Time left: ",
+        timeUp: "Time's up!",
         prompt: "Type the sentence below:",
         placeholder: "Start typing here",
         progress: "Completed: ",
@@ -118,8 +133,16 @@
     let activeLevel = "easy";
     let exerciseIndex = 0;
     let startTime = null;
+    let timerInterval = null;
+    let selectedDuration = 30;
+    let timeRemaining = 30;
+    let completedCharacters = 0;
+    let completedCorrect = 0;
+    let completedWords = 0;
 
     const targetElement = document.getElementById("target");
+    const timerDisplay = document.getElementById("timerDisplay");
+    const durationButtons = document.querySelectorAll(".duration");
     const typing = document.getElementById("typing");
     const result = document.getElementById("result");
     const speed = document.getElementById("speed");
@@ -136,6 +159,60 @@
       return currentText().exercises[activeLevel][exerciseIndex];
     }
 
+    function updateTimerDisplay() {
+      timerDisplay.textContent = currentText().timeRemaining + timeRemaining + currentText().seconds;
+    }
+
+    function updateResults() {
+      const targetChars = Array.from(currentTarget());
+      const typedChars = Array.from(typing.value);
+      let currentCorrect = 0;
+      for (let i = 0; i < typedChars.length; i++) {
+        if (typedChars[i] === targetChars[i]) currentCorrect++;
+      }
+      const totalTyped = completedCharacters + typedChars.length;
+      const totalCorrect = completedCorrect + currentCorrect;
+      const accuracy = totalTyped ? Math.round(totalCorrect / totalTyped * 100) : 100;
+      result.textContent = currentText().accuracy + accuracy + "%";
+      const words = completedWords + typing.value.trim().split(/\s+/).filter(Boolean).length;
+      const seconds = startTime === null ? 0 : Math.max((Date.now() - startTime) / 1000, 1);
+      const wpm = seconds ? Math.round(words * 60 / seconds) : 0;
+      speed.textContent = currentText().speed + wpm + currentText().wordsPerMinute;
+    }
+
+    function finishTest() {
+      if (timerInterval !== null) clearInterval(timerInterval);
+      timerInterval = null;
+      timeRemaining = 0;
+      typing.disabled = true;
+      timerDisplay.textContent = currentText().timeUp;
+      updateResults();
+    }
+
+    function startTimer() {
+      if (startTime !== null) return;
+      startTime = Date.now();
+      timerInterval = setInterval(() => {
+        const elapsed = Math.floor((Date.now() - startTime) / 1000);
+        timeRemaining = Math.max(selectedDuration - elapsed, 0);
+        if (timeRemaining === 0) finishTest();
+        else updateTimerDisplay();
+      }, 200);
+    }
+
+    function recordCurrentAttempt() {
+      const typedChars = Array.from(typing.value);
+      if (typedChars.length === 0) return;
+      const targetChars = Array.from(currentTarget());
+      let correct = 0;
+      for (let i = 0; i < typedChars.length; i++) {
+        if (typedChars[i] === targetChars[i]) correct++;
+      }
+      completedCharacters += typedChars.length;
+      completedCorrect += correct;
+      completedWords += typing.value.trim().split(/\s+/).filter(Boolean).length;
+    }
+
     function updateLanguage() {
       const text = currentText();
       document.documentElement.lang = currentLang;
@@ -145,6 +222,10 @@
       document.getElementById("heading").textContent = text.heading;
       document.getElementById("subtitle").textContent = text.subtitle;
       document.getElementById("chooseLabel").textContent = text.choose;
+      document.getElementById("timerLabel").textContent = text.timerLabel;
+      durationButtons.forEach((button) => {
+        button.textContent = button.dataset.duration + text.seconds;
+      });
       document.getElementById("promptLabel").textContent = text.prompt;
       typing.placeholder = text.placeholder;
       document.getElementById("reset").textContent = text.reset;
@@ -174,10 +255,17 @@
     }
 
     function clearExercise() {
+      if (timerInterval !== null) clearInterval(timerInterval);
+      timerInterval = null;
+      typing.disabled = false;
       typing.value = "";
       startTime = null;
-      result.textContent = currentText().accuracy + "100%";
-      speed.textContent = currentText().speed + "0" + currentText().wordsPerMinute;
+      timeRemaining = selectedDuration;
+      completedCharacters = 0;
+      completedCorrect = 0;
+      completedWords = 0;
+      updateTimerDisplay();
+      updateResults();
       progress.value = 0;
       progressText.textContent = currentText().progress + "0%";
       showTarget();
@@ -186,24 +274,20 @@
     typing.addEventListener("input", () => {
       const targetChars = Array.from(currentTarget());
       const typedChars = Array.from(typing.value);
-      if (startTime === null && typedChars.length > 0) startTime = Date.now();
-      let correct = 0;
-      for (let i = 0; i < typedChars.length; i++) {
-        if (typedChars[i] === targetChars[i]) correct++;
-      }
-      const accuracy = typedChars.length ? Math.round(correct / typedChars.length * 100) : 100;
-      result.textContent = currentText().accuracy + accuracy + "%";
+      if (startTime === null && typedChars.length > 0) startTimer();
+      updateResults();
       const percent = Math.min(Math.round(typedChars.length / targetChars.length * 100), 100);
       progress.value = percent;
       progressText.textContent = currentText().progress + percent + "%";
-      let wpm = 0;
-      if (startTime !== null) {
-        const seconds = Math.max((Date.now() - startTime) / 1000, 1);
-        const words = typing.value.trim().split(/\s+/).filter(Boolean).length;
-        wpm = Math.round(words * 60 / seconds);
-      }
-      speed.textContent = currentText().speed + wpm + currentText().wordsPerMinute;
       showTarget();
+    });
+
+    durationButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        selectedDuration = Number(button.dataset.duration);
+        durationButtons.forEach((item) => item.classList.toggle("active", item === button));
+        clearExercise();
+      });
     });
 
     levelButtons.forEach((button) => {
@@ -218,7 +302,16 @@
     document.getElementById("reset").addEventListener("click", clearExercise);
     document.getElementById("newExercise").addEventListener("click", () => {
       exerciseIndex = (exerciseIndex + 1) % currentText().exercises[activeLevel].length;
-      clearExercise();
+      if (timerInterval !== null) {
+        recordCurrentAttempt();
+        typing.value = "";
+        progress.value = 0;
+        progressText.textContent = currentText().progress + "0%";
+        showTarget();
+        updateResults();
+      } else {
+        clearExercise();
+      }
     });
     languageToggle.addEventListener("click", () => {
       currentLang = currentLang === "ar" ? "en" : "ar";
