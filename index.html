@@ -23,6 +23,8 @@
     button:hover { transform: translateY(-1px); background: #f8f8ff; }
     button:focus-visible, textarea:focus-visible { outline: 3px solid #9890ff; outline-offset: 2px; }
     #languageToggle { border-color: transparent; border-radius: 999px; background: #efefff; color: #4c43c8; }
+    .daily-control { margin-top: 12px; }
+    #dailyChallenge { background: #f1f0ff; color: #4c43c8; border-color: #dedcff; }
     .active { background: linear-gradient(135deg, #6257e8, #8174f6); color: #fff; border-color: transparent; box-shadow: 0 7px 18px rgba(98,87,232,.22); }
     .active:hover { background: linear-gradient(135deg, #5147d3, #7164e9); }
     #promptLabel { margin-top: 27px; }
@@ -41,9 +43,9 @@
     #reset { background: #f1f3f8; color: #41475d; }
     #newExercise { background: #252a42; color: #fff; border-color: #252a42; }
     #newExercise:hover { background: #383e59; }
-    .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 24px 0 0; }
+    .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 24px 0 0; }
     .stats p { margin: 0; padding: 16px 12px; background: #f7f8fc; border: 1px solid #eceef5; border-radius: 16px; color: #373d56; font-weight: 800; }
-    @media (max-width: 540px) { .page { padding: 14px 12px 34px; } header { margin-bottom: 15px; padding: 11px 14px; } main { padding: 24px 15px; border-radius: 22px; } #target { min-height: 92px; padding: 17px 13px; font-size: 21px; } textarea { min-height: 120px; } button { padding: 10px 13px; } .stats { gap: 8px; } .stats p { padding: 13px 7px; font-size: 14px; } }
+    @media (max-width: 540px) { .page { padding: 14px 12px 34px; } header { margin-bottom: 15px; padding: 11px 14px; } main { padding: 24px 15px; border-radius: 22px; } #target { min-height: 92px; padding: 17px 13px; font-size: 21px; } textarea { min-height: 120px; } button { padding: 10px 13px; } .stats { grid-template-columns: 1fr; gap: 8px; } .stats p { padding: 13px 7px; font-size: 14px; } }
   </style>
 </head>
 <body>
@@ -61,6 +63,7 @@
         <button class="level" data-level="medium" type="button">متوسط</button>
         <button class="level" data-level="hard" type="button">تحدّي</button>
       </div>
+      <div class="daily-control"><button id="dailyChallenge" type="button">تحدي اليوم</button></div>
       <p id="timerLabel">مدة الاختبار:</p>
       <div class="durations">
         <button class="duration active" data-duration="30" type="button">30 ثانية</button>
@@ -79,6 +82,7 @@
       <div class="stats" aria-live="polite">
         <p id="result">الدقة: 100%</p>
         <p id="speed">السرعة: 0 كلمة بالدقيقة</p>
+        <p id="bestSpeed">أفضل سرعة: 0 كلمة بالدقيقة</p>
       </div>
     </main>
   </div>
@@ -101,6 +105,8 @@
         next: "جملة ثانية",
         accuracy: "الدقة: ",
         speed: "السرعة: ",
+        bestSpeed: "أفضل سرعة: ",
+        dailyChallenge: "تحدي اليوم",
         wordsPerMinute: " كلمة بالدقيقة",
         languageButton: "English",
         languageLabel: "Switch language to English",
@@ -128,6 +134,8 @@
         next: "New sentence",
         accuracy: "Accuracy: ",
         speed: "Speed: ",
+        bestSpeed: "Best speed: ",
+        dailyChallenge: "Daily challenge",
         wordsPerMinute: " words per minute",
         languageButton: "العربية",
         languageLabel: "غيّر اللغة إلى العربية",
@@ -151,6 +159,7 @@
     let completedCharacters = 0;
     let completedCorrect = 0;
     let completedWords = 0;
+    let bestSpeed = Number(localStorage.getItem("typeduo-best-speed-" + currentLang)) || 0;
 
     const targetElement = document.getElementById("target");
     const timerDisplay = document.getElementById("timerDisplay");
@@ -162,6 +171,7 @@
     const progressText = document.getElementById("progressText");
     const languageToggle = document.getElementById("languageToggle");
     const levelButtons = document.querySelectorAll(".level");
+    const dailyChallenge = document.getElementById("dailyChallenge");
 
     function currentText() {
       return translations[currentLang];
@@ -190,6 +200,16 @@
       const seconds = startTime === null ? 0 : Math.max((Date.now() - startTime) / 1000, 1);
       const wpm = seconds ? Math.round(words * 60 / seconds) : 0;
       speed.textContent = currentText().speed + wpm + currentText().wordsPerMinute;
+      document.getElementById("bestSpeed").textContent = currentText().bestSpeed + bestSpeed + currentText().wordsPerMinute;
+    }
+
+    function saveBestSpeed() {
+      const currentSpeed = Number(speed.textContent.match(/\d+/)?.[0] || 0);
+      if (currentSpeed > bestSpeed) {
+        bestSpeed = currentSpeed;
+        localStorage.setItem("typeduo-best-speed-" + currentLang, String(bestSpeed));
+      }
+      document.getElementById("bestSpeed").textContent = currentText().bestSpeed + bestSpeed + currentText().wordsPerMinute;
     }
 
     function finishTest() {
@@ -199,6 +219,7 @@
       typing.disabled = true;
       timerDisplay.textContent = currentText().timeUp;
       updateResults();
+      saveBestSpeed();
     }
 
     function startTimer() {
@@ -241,6 +262,7 @@
       document.getElementById("promptLabel").textContent = text.prompt;
       typing.placeholder = text.placeholder;
       document.getElementById("reset").textContent = text.reset;
+      dailyChallenge.textContent = text.dailyChallenge;
       document.getElementById("newExercise").textContent = text.next;
       languageToggle.textContent = text.languageButton;
       languageToggle.setAttribute("aria-label", text.languageLabel);
@@ -309,6 +331,13 @@
         levelButtons.forEach((item) => item.classList.toggle("active", item === button));
         clearExercise();
       });
+    });
+
+    dailyChallenge.addEventListener("click", () => {
+      activeLevel = "hard";
+      levelButtons.forEach((button) => button.classList.toggle("active", button.dataset.level === "hard"));
+      exerciseIndex = Math.floor(Date.now() / 86400000) % currentText().exercises.hard.length;
+      clearExercise();
     });
 
     document.getElementById("reset").addEventListener("click", clearExercise);
