@@ -54,6 +54,7 @@
     <header>
       <div class="brand">TypeDuo</div>
       <a id="guideLink" class="guide-link" href="guide.html">الدليل</a>
+      <a id="aboutLink" class="guide-link" href="about.html">من نحن</a>
       <button id="languageToggle" type="button">English</button>
     </header>
     <main>
@@ -110,6 +111,7 @@
         bestSpeed: "أفضل سرعة: ",
         dailyChallenge: "تحدي اليوم",
         guide: "الدليل",
+        about: "من نحن",
         wordsPerMinute: " كلمة بالدقيقة",
         languageButton: "English",
         languageLabel: "Switch language to English",
@@ -140,6 +142,7 @@
         bestSpeed: "Best speed: ",
         dailyChallenge: "Daily challenge",
         guide: "Guide",
+        about: "About",
         wordsPerMinute: " words per minute",
         languageButton: "العربية",
         languageLabel: "غيّر اللغة إلى العربية",
@@ -268,6 +271,7 @@
       document.getElementById("reset").textContent = text.reset;
       dailyChallenge.textContent = text.dailyChallenge;
       document.getElementById("guideLink").textContent = text.guide;
+      document.getElementById("aboutLink").textContent = text.about;
       document.getElementById("newExercise").textContent = text.next;
       languageToggle.textContent = text.languageButton;
       languageToggle.setAttribute("aria-label", text.languageLabel);
