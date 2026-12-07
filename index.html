@@ -14,6 +14,7 @@
     .page { width: min(100%, 900px); margin: 0 auto; padding: 24px 18px 52px; }
     header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; padding: 13px 18px; background: rgba(255,255,255,.88); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 8px 28px rgba(40,45,90,.05); }
     .brand { font-size: 21px; font-weight: 800; letter-spacing: .3px; color: #4c43c8; }
+    .guide-link { display: inline-block; padding: 9px 12px; border-radius: 999px; background: #f4f2ff; color: #4c43c8; text-decoration: none; font-weight: 700; }
     h1 { margin: 0 0 10px; font-size: clamp(29px, 5vw, 42px); letter-spacing: -.5px; }
     .subtitle { margin: 0 0 26px; color: var(--muted); font-size: 16px; line-height: 1.7; }
     main { padding: clamp(24px, 5vw, 44px); background: #fff; border: 1px solid var(--line); border-radius: 28px; box-shadow: 0 24px 70px rgba(46,48,92,.10); }
@@ -52,6 +53,7 @@
   <div class="page">
     <header>
       <div class="brand">TypeDuo</div>
+      <a id="guideLink" class="guide-link" href="guide.html">الدليل</a>
       <button id="languageToggle" type="button">English</button>
     </header>
     <main>
@@ -107,6 +109,7 @@
         speed: "السرعة: ",
         bestSpeed: "أفضل سرعة: ",
         dailyChallenge: "تحدي اليوم",
+        guide: "الدليل",
         wordsPerMinute: " كلمة بالدقيقة",
         languageButton: "English",
         languageLabel: "Switch language to English",
@@ -136,6 +139,7 @@
         speed: "Speed: ",
         bestSpeed: "Best speed: ",
         dailyChallenge: "Daily challenge",
+        guide: "Guide",
         wordsPerMinute: " words per minute",
         languageButton: "العربية",
         languageLabel: "غيّر اللغة إلى العربية",
@@ -263,6 +267,7 @@
       typing.placeholder = text.placeholder;
       document.getElementById("reset").textContent = text.reset;
       dailyChallenge.textContent = text.dailyChallenge;
+      document.getElementById("guideLink").textContent = text.guide;
       document.getElementById("newExercise").textContent = text.next;
       languageToggle.textContent = text.languageButton;
       languageToggle.setAttribute("aria-label", text.languageLabel);
