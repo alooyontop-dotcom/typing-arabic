@@ -8,30 +8,42 @@
   <meta name="google-site-verification" content="zOVRFlttD5tQCu9iud0Qds0bVUfEGa5X8bWZZGmMVck">
   <meta id="pageDescription" name="description" content="تدرّب على الكتابة بالعربية والإنجليزية، وحسّن سرعتك ودقتك مع TypeDuo.">
   <style>
-    :root { color-scheme: light; }
+    :root { color-scheme: light; --ink: #20243a; --muted: #687087; --purple: #6257e8; --line: #e7e9f3; }
     * { box-sizing: border-box; }
-    body { margin: 0; background: #f2f5f0; color: #24352c; font-family: Arial, sans-serif; text-align: center; }
-    .page { width: min(100%, 800px); margin: 0 auto; padding: 20px 16px 48px; }
-    header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 28px; }
-    .brand { font-size: 20px; font-weight: bold; letter-spacing: .3px; }
-    h1 { margin: 0 0 8px; }
-    .subtitle { margin: 0 0 26px; color: #526158; }
-    .levels { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
-    .durations { display: flex; justify-content: center; gap: 8px; }
-    button { border: 1px solid #b9c6bc; border-radius: 8px; background: white; color: #24352c; margin: 4px; padding: 10px 16px; font: inherit; cursor: pointer; }
-    button:hover { background: #e6eee8; }
-    button:focus-visible, textarea:focus-visible { outline: 3px solid #7ba98a; outline-offset: 2px; }
-    .active { background: #24352c; color: white; border-color: #24352c; }
-    .active:hover { background: #354b3d; }
-    #promptLabel { margin-top: 28px; }
-    #target { min-height: 54px; margin: 8px auto 16px; font-size: 24px; line-height: 1.8; overflow-wrap: anywhere; }
+    body { min-height: 100vh; margin: 0; background: radial-gradient(ellipse at 50% 0%, #e8e9ff 0, transparent 42%), linear-gradient(180deg, #f7f8ff, #f3f6fb); color: var(--ink); font-family: Arial, sans-serif; text-align: center; }
+    .page { width: min(100%, 900px); margin: 0 auto; padding: 24px 18px 52px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; padding: 13px 18px; background: rgba(255,255,255,.88); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 8px 28px rgba(40,45,90,.05); }
+    .brand { font-size: 21px; font-weight: 800; letter-spacing: .3px; color: #4c43c8; }
+    h1 { margin: 0 0 10px; font-size: clamp(29px, 5vw, 42px); letter-spacing: -.5px; }
+    .subtitle { margin: 0 0 26px; color: var(--muted); font-size: 16px; line-height: 1.7; }
+    main { padding: clamp(24px, 5vw, 44px); background: #fff; border: 1px solid var(--line); border-radius: 28px; box-shadow: 0 24px 70px rgba(46,48,92,.10); }
+    #chooseLabel, #timerLabel, #promptLabel { margin: 22px 0 10px; color: #4d536b; font-weight: 700; }
+    .levels, .durations { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+    button { border: 1px solid #dfe2ee; border-radius: 12px; background: #fff; color: #333950; margin: 4px; padding: 11px 16px; font: inherit; font-weight: 700; cursor: pointer; transition: transform .16s ease, box-shadow .16s ease, background .16s ease; }
+    button:hover { transform: translateY(-1px); background: #f8f8ff; }
+    button:focus-visible, textarea:focus-visible { outline: 3px solid #9890ff; outline-offset: 2px; }
+    #languageToggle { border-color: transparent; border-radius: 999px; background: #efefff; color: #4c43c8; }
+    .active { background: linear-gradient(135deg, #6257e8, #8174f6); color: #fff; border-color: transparent; box-shadow: 0 7px 18px rgba(98,87,232,.22); }
+    .active:hover { background: linear-gradient(135deg, #5147d3, #7164e9); }
+    #promptLabel { margin-top: 27px; }
+    #timerDisplay { display: inline-flex; align-items: center; margin: 14px auto 2px; padding: 9px 16px; border-radius: 999px; background: #fff5e9; color: #b55316; font-weight: 800; }
+    #target { min-height: 100px; margin: 10px auto 16px; padding: 20px 18px; border: 1px solid #e9eaf5; border-radius: 20px; background: linear-gradient(135deg, #f9f9ff, #f4f7fc); font-size: clamp(21px, 3vw, 28px); line-height: 1.9; overflow-wrap: anywhere; }
     .character { white-space: pre-wrap; }
-    .character.correct { color: #258344; }
-    .character.wrong { color: #c0392b; background: #ffe3df; border-radius: 2px; }
-    textarea { display: block; width: min(100%, 620px); min-height: 120px; margin: 0 auto; padding: 14px; border: 1px solid #b9c6bc; border-radius: 10px; background: white; color: #24352c; font: 18px/1.6 Arial, sans-serif; direction: inherit; text-align: start; resize: vertical; }
-    progress { display: block; width: min(100%, 620px); height: 18px; margin: 18px auto 6px; accent-color: #258344; }
-    .stats { margin: 22px 0; line-height: 1.8; }
-    @media (max-width: 480px) { .page { padding: 16px 14px 36px; } #target { font-size: 21px; } textarea { width: 100%; } }
+    .character.correct { color: #178247; }
+    .character.wrong { color: #bd234d; background: #ffe3ea; border-radius: 4px; }
+    textarea { display: block; width: min(100%, 620px); min-height: 130px; margin: 0 auto; padding: 16px; border: 1.5px solid #dfe2ee; border-radius: 18px; background: #fff; color: #20243a; font: 18px/1.7 Arial, sans-serif; direction: inherit; text-align: start; resize: vertical; transition: border-color .15s, box-shadow .15s; }
+    textarea:focus { border-color: #8174f6; box-shadow: 0 0 0 4px rgba(98,87,232,.10); }
+    progress { display: block; appearance: none; width: min(100%, 620px); height: 12px; margin: 20px auto 6px; border: 0; border-radius: 999px; overflow: hidden; background: #eaedf5; }
+    progress::-webkit-progress-bar { background: #eaedf5; border-radius: 999px; }
+    progress::-webkit-progress-value { background: linear-gradient(90deg, #6257e8, #33a36d); border-radius: 999px; }
+    progress::-moz-progress-bar { background: linear-gradient(90deg, #6257e8, #33a36d); border-radius: 999px; }
+    #progressText { color: var(--muted); font-size: 14px; }
+    #reset { background: #f1f3f8; color: #41475d; }
+    #newExercise { background: #252a42; color: #fff; border-color: #252a42; }
+    #newExercise:hover { background: #383e59; }
+    .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 24px 0 0; }
+    .stats p { margin: 0; padding: 16px 12px; background: #f7f8fc; border: 1px solid #eceef5; border-radius: 16px; color: #373d56; font-weight: 800; }
+    @media (max-width: 540px) { .page { padding: 14px 12px 34px; } header { margin-bottom: 15px; padding: 11px 14px; } main { padding: 24px 15px; border-radius: 22px; } #target { min-height: 92px; padding: 17px 13px; font-size: 21px; } textarea { min-height: 120px; } button { padding: 10px 13px; } .stats { gap: 8px; } .stats p { padding: 13px 7px; font-size: 14px; } }
   </style>
 </head>
 <body>
